@@ -1,68 +1,149 @@
 @extends('layouts.template')
 
 @section('styles')
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.css">
     <style>
         body {
-            margin: 0;
+            background-color: #f8f9fa;
+        }
+
+        .table-img {
+            width: 180px;
+            border-radius: 8px;
         }
     </style>
 @endsection
 
 @section('content')
-    <class="container">
-        <div class="card">
-        <div class="card-header">
-            <h3>Tabel Data</h3>
+    <div class="container mt-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h3 class="mb-0">Tabel Data Point</h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped align-middle" id="tabeldatapoints">
+                        <thead class="table-light">
+                            <tr>
+                                <th>No</th>
+                                <th>Nama</th>
+                                <th>Deskripsi</th>
+                                <th>Foto</th>
+                                <th>Tanggal Dibuat</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @php
+                                $no = 1;
+                            @endphp
+                            @foreach ($points as $p)
+                                <tr>
+                                    <td>{{ $no++ }}</td>
+                                    <td>{{ $p['name'] }}</td>
+                                    <td>{{ $p['description'] }}</td>
+                                    <td>
+                                        <img src="{{ asset('storage/images/' . $p['image']) }}" alt=""
+                                            class="table-img">
+                                    </td>
+                                    <td>
+                                        {{ $p['created_at']->format('d M Y') }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-4">
+            <div class="card-header">
+                <h3 class="mb-0">Tabel Data Polyline</h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped align-middle" id="tabeldatapolylines">
+                        <thead class="table-light">
+                            <tr>
+                                <th>No</th>
+                                <th>Nama</th>
+                                <th>Deskripsi</th>
+                                <th>Foto</th>
+                                <th>Tanggal Dibuat</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @php
+                                $no = 1;
+                            @endphp
+                            @foreach ($polylines as $p)
+                                <tr>
+                                    <td>{{ $no++ }}</td>
+                                    <td>{{ $p['name'] }}</td>
+                                    <td>{{ $p['description'] }}</td>
+                                    <td>
+                                        <img src="{{ asset('storage/images/' . $p['image']) }}" alt=""
+                                            class="table-img">
+                                    </td>
+                                    <td>
+                                        {{ $p['created_at']->format('d M Y') }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-4">
+            <div class="card-header">
+                <h3 class="mb-0">Tabel Data Polygon</h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped align-middle" id="tabeldatapolygons">
+                        <thead class="table-light">
+                            <tr>
+                                <th>No</th>
+                                <th>Nama</th>
+                                <th>Deskripsi</th>
+                                <th>Foto</th>
+                                <th>Tanggal Dibuat</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @php
+                                $no = 1;
+                            @endphp
+                            @foreach ($polygons as $p)
+                                <tr>
+                                    <td>{{ $no++ }}</td>
+                                    <td>{{ $p['name'] }}</td>
+                                    <td>{{ $p['description'] }}</td>
+                                    <td>
+                                        <img src="{{ asset('storage/images/' . $p['image']) }}" alt=""
+                                            class="table-img">
+                                    </td>
+                                    <td>
+                                        {{ $p['created_at'] }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
-    <div class="card-body">
-        <table class="table table-bordered table-striped">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Nama</th>
-                    <th>Alamat</th>
-                    <th>Deskripsi</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>1</td>
-                    <td>Stadion Kridosono</td>
-                    <td>-7.78781, 110.374296</td>
-                    <td>Kota Baru</td>
-                </tr>
-                <tr>
-                    <td>2</td>
-                    <td>Bandara Adisutjipto</td>
-                    <td>-7.794337, 110.427189</td>
-                    <td>Bandara Internasional</td>
-                </tr>
-                <tr>
-                    <td>3</td>
-                    <td>Alun-alun Utara</td>
-                    <td>-7.803989, 110.364382</td>
-                    <td>Halaman depan kraton jogja</td>
-                </tr>
-                <tr>
-                    <td>4</td>
-                    <td>Mandala Krida</td>
-                    <td>-7.795931, 110.384316</td>
-                    <td>Stadion Bal-balan</td>
-                </tr>
-                <tr>
-                    <td>5</td>
-                    <td>Gedung Pusat UGM</td>
-                    <td>-7.768272, 110.378373</td>
-                    <td>Kantor Pusat UGM</td>
-                </tr>
-                <tr>
-                    <td>6</td>
-                    <td>Gembira Loka Zoo</td>
-                    <td>-7.806497, 110.396805</td>
-                    <td>Kebun Binatang</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+@endsection
+
+@section('scripts')
+    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+    <script src="https://cdn.datatables.net/2.3.8/js/dataTables.js"></script>
+    <script>
+        new DataTable('#tabeldatapoints');
+        new DataTable('#tabeldatapolylines');
+        new DataTable('#tabeldatapolygons');
+    </script>
 @endsection

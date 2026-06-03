@@ -259,6 +259,10 @@
                 var routedelete = "{{ route('points.delete', ':id') }}";
                 routedelete = routedelete.replace(':id', feature.properties.id);
 
+                //route edit point
+                var routeedit = "{{ route('point.edit', ':id') }}";
+                routeedit = routeedit.replace(':id', feature.properties.id);
+
                 // variable popup content
                 var popup_content = "Nama: " + feature.properties.name + "<br>" +
                     "Deskripsi: " + feature.properties.description + "<br>" +
@@ -266,11 +270,21 @@
                     "Diperbarui: " + feature.properties.updated_at + "<br>" +
                     "<img src='{{ asset('storage/images/') }}/" + feature.properties.image + "' alt='' class='img-thumbnail' width='300'>" +
                     "<br><br>" +
-                    "<form action='" + routedelete + "' method='post'>" +
-                    '@csrf' + '@method("delete")' +
-                    "<button class='btn btn-sm btn-danger' title='Delete Point' onclick='return confirm(\"Apakah Anda yakin ingin menghapus point ini?\")'>" +
-                    "<i class='fa-solid fa-trash' style='color: rgb(255, 255, 255);'></i> Delete</button>" +
-                    "</form>";
+                    "<div class='row'>" +
+                        "<div class='d-flex gap-2 mt-2'>" +
+
+                            "<form action='" + routedelete + "' method='post' class='d-inline'>" +
+                                `@csrf @method('delete')` +
+
+                                "<button class='btn btn-sm btn-danger' title='Delete Point' onclick='return confirm(\"Apakah Anda yakin ingin menghapus point ini?\")'>" +
+                                    "<i class='fa-solid fa-trash' style='color: rgb(255, 255, 255);'></i> Delete</button>" +
+                            "</form>" +
+
+                            "<a href='" + routeedit + "' class='btn btn-sm btn-warning text-white'>" +
+                                "<i class='fas fa-edit'></i> Edit</a>" +
+
+                        "</div>" +
+                    "</div>";
                 layer.on({
                     click: function(e) {
                         points.bindPopup(popup_content);
@@ -294,6 +308,10 @@
                 var routedelete = "{{ route('polylines.delete', ':id') }}";
                 routedelete = routedelete.replace(':id', feature.properties.id);
 
+                //route edit polyline
+                var routeedit = "{{ route('polyline.edit', ':id') }}";
+                routeedit = routeedit.replace(':id', feature.properties.id);
+
                 // variable popup content
                 var popup_content = "Nama: " + feature.properties.name + "<br>" +
                     "Deskripsi: " + feature.properties.description + "<br>" +
@@ -301,11 +319,21 @@
                     "Diperbarui: " + feature.properties.updated_at + "<br>" +
                     "<img src='{{ asset('storage/images/') }}/" + feature.properties.image + "' alt='' class='img-thumbnail' width='300'>" +
                     "<br><br>" +
-                    "<form action='" + routedelete + "' method='post'>" +
-                    '@csrf' + '@method("delete")' +
-                    "<button class='btn btn-sm btn-danger' title='Delete Polyline' onclick='return confirm(\"Apakah Anda yakin ingin menghapus polyline ini?\")'>" +
-                    "<i class='fa-solid fa-trash' style='color: rgb(255, 255, 255);'></i> Delete</button>" +
-                    "</form>";
+                    "<div class='row'>" +
+                        "<div class='d-flex gap-2 mt-2'>" +
+
+                            "<form action='" + routedelete + "' method='post' class='d-inline'>" +
+                                `@csrf @method('delete')` +
+
+                                "<button class='btn btn-sm btn-danger' title='Delete Polyline' onclick='return confirm(\"Apakah Anda yakin ingin menghapus polyline ini?\")'>" +
+                                    "<i class='fa-solid fa-trash' style='color: rgb(255, 255, 255);'></i> Delete</button>" +
+                            "</form>" +
+
+                            "<a href='" + routeedit + "' class='btn btn-sm btn-warning text-white'>" +
+                                "<i class='fas fa-edit'></i> Edit</a>" +
+
+                        "</div>" +
+                    "</div>";
                 layer.on({
                     click: function(e) {
                         polylines.bindPopup(popup_content);
@@ -329,6 +357,10 @@
                 var routedelete = "{{ route('polygons.delete', ':id') }}";
                 routedelete = routedelete.replace(':id', feature.properties.id);
 
+                //route edit polygon
+                var routeedit = "{{ route('polygon.edit', ':id') }}";
+                routeedit = routeedit.replace(':id', feature.properties.id);
+
                 // variable popup content
                 var popup_content = "Nama: " + feature.properties.name + "<br>" +
                     "Deskripsi: " + feature.properties.description + "<br>" +
@@ -336,11 +368,21 @@
                     "Diperbarui: " + feature.properties.updated_at + "<br>" +
                     "<img src='{{ asset('storage/images/') }}/" + feature.properties.image + "' alt='' class='img-thumbnail' width='300'>" +
                     "<br><br>" +
-                    "<form action='" + routedelete + "' method='post'>" +
-                    '@csrf' + '@method("delete")' +
-                    "<button class='btn btn-sm btn-danger' title='Delete Polygon' onclick='return confirm(\"Apakah Anda yakin ingin menghapus polygon ini?\")'>" +
-                    "<i class='fa-solid fa-trash' style='color: rgb(255, 255, 255);'></i> Delete</button>" +
-                    "</form>";
+                    "<div class='row'>" +
+                        "<div class='d-flex gap-2 mt-2'>" +
+
+                            "<form action='" + routedelete + "' method='post' class='d-inline'>" +
+                                `@csrf @method('delete')` +
+
+                                "<button class='btn btn-sm btn-danger' title='Delete Polygon' onclick='return confirm(\"Apakah Anda yakin ingin menghapus polygon ini?\")'>" +
+                                    "<i class='fa-solid fa-trash' style='color: rgb(255, 255, 255);'></i> Delete</button>" +
+                            "</form>" +
+
+                            "<a href='" + routeedit + "' class='btn btn-sm btn-warning text-white'>" +
+                                "<i class='fas fa-edit'></i> Edit</a>" +
+
+                        "</div>" +
+                    "</div>";
                 layer.on({
                     click: function(e) {
                         polygons.bindPopup(popup_content);
