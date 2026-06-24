@@ -12,14 +12,14 @@ class pointsModel extends Model
 
     public function geojson_points()
     {
-        $points = $this->select(DB::raw('id, ST_AsGeoJSON(geom) as geojson, name, description, image, created_at, updated_at'))->get();
+        $points = $this->select(DB::raw('id, ST_AsGeoJSON(geom) as geojson, name, description, kategori_lokasi, tingkat_risiko, alamat, image, created_at, updated_at'))->get();
 
         $geojson = [
             'type' => 'FeatureCollection',
             'features' => []
         ];
 
-        //perulangan setiap titip dan buat fitur geojson
+        // perulangan setiap point dan buat fitur geojson
         foreach ($points as $p) {
             $feature = [
                 'type' => 'Feature',
@@ -28,6 +28,9 @@ class pointsModel extends Model
                     'id' => $p->id,
                     'name' => $p->name,
                     'description' => $p->description,
+                    'kategori_lokasi' => $p->kategori_lokasi,
+                    'tingkat_risiko' => $p->tingkat_risiko,
+                    'alamat' => $p->alamat,
                     'image' => $p->image,
                     'created_at' => $p->created_at,
                     'updated_at' => $p->updated_at
@@ -42,16 +45,16 @@ class pointsModel extends Model
 
     public function geojson_point($id)
     {
-        $points = $this->select(DB::raw('id, ST_AsGeoJSON(geom) as geojson, name, description, image, created_at, updated_at'))
-        ->where('id', $id)
-        ->get();
+        $points = $this->select(DB::raw('id, ST_AsGeoJSON(geom) as geojson, name, description, kategori_lokasi, tingkat_risiko, alamat, image, created_at, updated_at'))
+            ->where('id', $id)
+            ->get();
 
         $geojson = [
             'type' => 'FeatureCollection',
             'features' => []
         ];
 
-        //perulangan setiap titip dan buat fitur geojson
+        // perulangan setiap point dan buat fitur geojson
         foreach ($points as $p) {
             $feature = [
                 'type' => 'Feature',
@@ -60,6 +63,9 @@ class pointsModel extends Model
                     'id' => $p->id,
                     'name' => $p->name,
                     'description' => $p->description,
+                    'kategori_lokasi' => $p->kategori_lokasi,
+                    'tingkat_risiko' => $p->tingkat_risiko,
+                    'alamat' => $p->alamat,
                     'image' => $p->image,
                     'created_at' => $p->created_at,
                     'updated_at' => $p->updated_at

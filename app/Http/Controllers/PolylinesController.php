@@ -11,28 +11,19 @@ class PolylinesController extends Controller
 
     public function __construct()
     {
-    $this->polylines = new polylinesModel();
+        $this->polylines = new polylinesModel();
     }
-    /**
-     * Display a listing of the resource.
-     */
 
     public function index()
     {
         //
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         // Validasi input
@@ -41,7 +32,9 @@ class PolylinesController extends Controller
                 'geometry_polyline' => 'required',
                 'name' => 'required|string|max:255',
                 'description' => 'required|string',
-                'image' => 'image|mimes:jpeg,png,jpg|max:5120',
+                'status_jalur' => 'required|string|max:255',
+                'estimasi_waktu' => 'required|string|max:255',
+                'image' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
             ],
             [
                 'geometry_polyline.required' => 'Field geometry polyline harus diisi.',
@@ -50,9 +43,13 @@ class PolylinesController extends Controller
                 'name.max' => 'Field name tidak boleh lebih dari 255 karakter.',
                 'description.string' => 'Field description harus berupa string.',
                 'description.required' => 'Field description harus diisi.',
+                'status_jalur.string' => 'Field status jalur harus berupa string.',
+                'estimasi_waktu.string' => 'Field estimasi waktu harus berupa string.',
                 'image.image' => 'File yang diunggah harus berupa gambar.',
                 'image.mimes' => 'Format gambar tidak valid. Harus berupa jpeg, png, jpg.',
                 'image.max' => 'Ukuran gambar tidak boleh lebih dari 5MB.',
+                'status_jalur.required' => 'Field status jalur harus dipilih.',
+                'estimasi_waktu.required' => 'Field estimasi waktu harus diisi.',
             ]
         );
 
@@ -66,13 +63,15 @@ class PolylinesController extends Controller
             $image = $request->file('image');
             $name_image = time() . "_polyline." . strtolower($image->getClientOriginalExtension());
             $image->move('storage/images', $name_image);
-            } else {
+        } else {
             $name_image = null;
         }
 
         $data = [
             'name' => $request->name,
             'description' => $request->description,
+            'status_jalur' => $request->status_jalur,
+            'estimasi_waktu' => $request->estimasi_waktu,
             'geom' => $request->geometry_polyline,
             'image' => $name_image,
         ];
@@ -86,29 +85,21 @@ class PolylinesController extends Controller
         return redirect()->route('peta')->with('success', 'Data polyline berhasil disimpan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         $data = [
             'title' => 'Edit Polyline',
             'id' => $id,
         ];
+
         return view('map-edit-polyline', $data);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id)
     {
         // Validasi input
@@ -117,6 +108,8 @@ class PolylinesController extends Controller
                 'geometry' => 'required',
                 'name' => 'required|string|max:255',
                 'description' => 'required|string',
+                'status_jalur' => 'required|string|max:255',
+                'estimasi_waktu' => 'required|string|max:255',
                 'image' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
             ],
             [
@@ -126,9 +119,13 @@ class PolylinesController extends Controller
                 'name.max' => 'Field name tidak boleh lebih dari 255 karakter.',
                 'description.string' => 'Field description harus berupa string.',
                 'description.required' => 'Field description harus diisi.',
+                'status_jalur.string' => 'Field status jalur harus berupa string.',
+                'estimasi_waktu.string' => 'Field estimasi waktu harus berupa string.',
                 'image.image' => 'File yang diunggah harus berupa gambar.',
                 'image.mimes' => 'Format gambar tidak valid. Harus berupa jpeg, png, jpg.',
                 'image.max' => 'Ukuran gambar tidak boleh lebih dari 5MB.',
+                'status_jalur.required' => 'Field status jalur harus dipilih.',
+                'estimasi_waktu.required' => 'Field estimasi waktu harus diisi.',
             ]
         );
 
@@ -137,7 +134,8 @@ class PolylinesController extends Controller
             mkdir('./storage/images', 0777);
         }
 
-        $image_old = $this->polylines->find($id)->image;
+        $polyline = $this->polylines->find($id);
+        $image_old = $polyline->image;
 
         // get the uploaded image and move it to the storage/images directory
         if ($request->hasFile('image')) {
@@ -145,27 +143,27 @@ class PolylinesController extends Controller
             $name_image = time() . "_polyline." . strtolower($image->getClientOriginalExtension());
             $image->move('storage/images', $name_image);
 
-            //hapus file gambar lama jika ada
+            // hapus file gambar lama jika ada
             if ($image_old != null) {
-                // Cek apakah file gambar ada sebelum menghapus
                 if (file_exists('./storage/images/' . $image_old)) {
-                    // Hapus file gambar
                     unlink('./storage/images/' . $image_old);
                 }
             }
-            } else {
+        } else {
             $name_image = $image_old;
         }
 
         $data = [
             'name' => $request->name,
             'description' => $request->description,
+            'status_jalur' => $request->status_jalur,
+            'estimasi_waktu' => $request->estimasi_waktu,
             'geom' => $request->geometry,
             'image' => $name_image,
         ];
 
         // Simpan update data ke database
-        if (!$this->polylines->find($id)->update($data)) {
+        if (!$polyline->update($data)) {
             return redirect()->route('peta')->with('error', 'Gagal memperbarui data polyline.');
         }
 
@@ -173,19 +171,16 @@ class PolylinesController extends Controller
         return redirect()->route('peta')->with('success', 'Data polyline berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
-        //mencari nama file gambar berdasarkan id polyline
-        $image = $this->polylines->find($id)->image;
+        $polyline = $this->polylines->find($id);
 
-        //hapus file gambar dari storage/images
+        // mencari nama file gambar berdasarkan id polyline
+        $image = $polyline->image;
+
+        // hapus file gambar dari storage/images
         if ($image != null) {
-            // Cek apakah file gambar ada sebelum menghapus
             if (file_exists('./storage/images/' . $image)) {
-                // Hapus file gambar
                 unlink('./storage/images/' . $image);
             }
         }

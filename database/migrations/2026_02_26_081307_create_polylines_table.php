@@ -15,7 +15,9 @@ return new class extends Migration
             $table->id();
             $table->geometry('geom');
             $table->string('name');
-            $table->string('description');
+            $table->text('description')->nullable();
+            $table->string('status_jalur')->nullable();
+            $table->string('estimasi_waktu')->nullable();
             $table->string('image')->nullable();
             $table->timestamps();
         });

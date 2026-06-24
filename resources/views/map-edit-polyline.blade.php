@@ -28,42 +28,66 @@
 @section('content')
     <div id="map"></div>
 
-    <!-- Modal Form Edit  -->
+    <!-- Modal Form Edit Polyline -->
     <div class="modal" tabindex="-1" id="modalEdit">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Edit Polyline</h5>
+                    <h5 class="modal-title">Edit Jalur Evakuasi</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
+
                 <form action="{{ route('polyline.update', $id) }}" method="post" enctype="multipart/form-data">
                     @csrf
                     @method('PATCH')
+
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label for="name" class="form-label">Name</label>
+                            <label for="name" class="form-label">Nama Jalur</label>
                             <input type="text" class="form-control" id="name" name="name"
-                                placeholder="Fill Name">
+                                placeholder="Contoh: Jalur Evakuasi Kaligawe - Posko Gayamsari">
                         </div>
+
                         <div class="mb-3">
-                            <label for="description" class="form-label">Description</label>
-                            <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                            <label for="description" class="form-label">Deskripsi</label>
+                            <textarea class="form-control" id="description" name="description" rows="3"
+                                placeholder="Masukkan keterangan jalur evakuasi"></textarea>
                         </div>
+
+                        <div class="mb-3">
+                            <label for="status_jalur" class="form-label">Status Jalur</label>
+                            <select class="form-control" id="status_jalur" name="status_jalur">
+                                <option value="">-- Pilih Status Jalur --</option>
+                                <option value="Aman">Aman</option>
+                                <option value="Alternatif">Alternatif</option>
+                                <option value="Rawan">Rawan</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="estimasi_waktu" class="form-label">Estimasi Waktu</label>
+                            <input type="text" class="form-control" id="estimasi_waktu" name="estimasi_waktu"
+                                placeholder="Contoh: 10 menit">
+                        </div>
+
                         <div class="mb-3">
                             <label for="geometry" class="form-label">Geometry</label>
-                            <textarea class="form-control" id="geometry" name="geometry" rows="3"></textarea>
+                            <textarea class="form-control" id="geometry" name="geometry" rows="3" readonly></textarea>
                         </div>
+
                         <div class="mb-3">
                             <label for="image" class="form-label">Image</label>
                             <input class="form-control" type="file" id="image" name="image"
                                 onchange="document.getElementById('preview-image').src = window.URL.createObjectURL(this.files[0])">
+                        </div>
 
-
+                        <div class="mb-3">
                             <img src="" alt="" id="preview-image" class="img-thumbnail" width="400">
                         </div>
                     </div>
+
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <a href="{{ route('peta') }}" class="btn btn-secondary">Back</a>
                         <button type="submit" class="btn btn-primary">Save</button>
                     </div>
                 </form>
@@ -71,7 +95,6 @@
         </div>
     </div>
 @endsection
-
 
 @section('scripts')
     <!-- Leaflet JS -->
@@ -87,15 +110,43 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
     <script>
-        /* Set map view to Yogyakarta, Indonesia */
-        var map = L.map('map').setView([-7.7956, 110.3695], 13);
+        var map = L.map('map').setView([-6.9667, 110.4167], 12);
 
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '&copy; OpenStreetMap'
         }).addTo(map);
 
-        /* Digitize Function */
+        function routeColor(status) {
+            if (status === 'Aman') {
+                return '#1a9850';
+            } else if (status === 'Alternatif') {
+                return '#fdae61';
+            } else if (status === 'Rawan') {
+                return '#d73027';
+            } else {
+                return '#3388ff';
+            }
+        }
+
+        function setImagePreview(image) {
+            if (image === null || image === '' || image === 'null' || image === undefined) {
+                $('#preview-image').attr('src', '');
+            } else {
+                $('#preview-image').attr('src', "{{ asset('storage/images/') }}/" + image);
+            }
+        }
+
+        function openEditModal(properties, objectGeometry) {
+            $('#name').val(properties.name);
+            $('#description').val(properties.description);
+            $('#status_jalur').val(properties.status_jalur);
+            $('#estimasi_waktu').val(properties.estimasi_waktu);
+            $('#geometry').val(objectGeometry);
+            setImagePreview(properties.image);
+            $('#modalEdit').modal('show');
+        }
+
         var drawnItems = new L.FeatureGroup();
         map.addLayer(drawnItems);
 
@@ -115,60 +166,47 @@
 
             layers.eachLayer(function(layer) {
                 var drawnJSONObject = layer.toGeoJSON();
-                console.log(drawnJSONObject);
-
                 var objectGeometry = Terraformer.geojsonToWKT(drawnJSONObject.geometry);
-                console.log(objectGeometry);
 
-                // layer properties
-                var properties = drawnJSONObject.properties;
-                console.log(properties);
+                var properties = layer.feature.properties;
 
-                drawnItems.addLayer(layer);
-
-                //Mengisi form edit dengan data yang sudah diubah
-                $('#name').val(properties.name);
-                $('#description').val(properties.description);
                 $('#geometry').val(objectGeometry);
-                $('#preview-image').attr('src', "{{ asset('storage/images/') }}/" + properties.image);
-                //Menampilkan modal form edit
-                $('#modalEdit').modal('show');
+                openEditModal(properties, objectGeometry);
             });
         });
 
-        // GeoJSON Polyline
         var polylines = L.geoJSON(null, {
-            // Style
+            style: function(feature) {
+                return {
+                    color: routeColor(feature.properties.status_jalur),
+                    weight: 4,
+                    opacity: 0.9
+                };
+            },
 
-            // onEachFeature
             onEachFeature: function(feature, layer) {
-
-                //Memasukan layer ke dalam drawnItems agar bisa diedit
                 drawnItems.addLayer(layer);
-
-                var properties = feature.properties;
-                var objectGeometry = Terraformer.geojsonToWKT(feature.geometry);
 
                 layer.on({
                     click: function(e) {
-                        //Mengisi form edit dengan data yang sudah diubah
-                        $('#name').val(properties.name);
-                        $('#description').val(properties.description);
-                        $('#geometry').val(objectGeometry);
-                        $('#preview-image').attr('src', "{{ asset('storage/images/') }}/" + properties.image);
-                        //Menampilkan modal form edit
-                        $('#modalEdit').modal('show');
+                        var currentGeoJSON = layer.toGeoJSON();
+                        var currentGeometry = Terraformer.geojsonToWKT(currentGeoJSON.geometry);
+
+                        openEditModal(feature.properties, currentGeometry);
                     },
                 });
             },
-
         });
 
-        $.getJSON("{{ route('geojson_polyline', $id ) }}",
-            function(data) {
-                polylines.addData(data);
-                map.addLayer(polylines);
-            });
+        $.getJSON("{{ route('geojson_polyline', $id) }}", function(data) {
+            polylines.addData(data);
+            map.addLayer(polylines);
 
+            if (polylines.getBounds().isValid()) {
+                map.fitBounds(polylines.getBounds(), {
+                    maxZoom: 16
+                });
+            }
+        });
     </script>
 @endsection

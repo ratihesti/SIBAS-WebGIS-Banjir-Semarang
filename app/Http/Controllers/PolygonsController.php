@@ -8,30 +8,22 @@ use App\Models\polygonsModel;
 class PolygonsController extends Controller
 {
     protected $polygons; // deklarasi property
+
     public function __construct()
     {
         $this->polygons = new polygonsModel();
     }
 
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
         //
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         // Validasi input
@@ -40,6 +32,8 @@ class PolygonsController extends Controller
                 'geometry_polygon' => 'required',
                 'name' => 'required|string|max:255',
                 'description' => 'required|string',
+                'jenis_zona' => 'required|string|max:255',
+                'tingkat_risiko' => 'required|string|max:255',
                 'image' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
             ],
             [
@@ -49,9 +43,13 @@ class PolygonsController extends Controller
                 'name.max' => 'Field name tidak boleh lebih dari 255 karakter.',
                 'description.string' => 'Field description harus berupa string.',
                 'description.required' => 'Field description harus diisi.',
+                'jenis_zona.string' => 'Field jenis zona harus berupa string.',
+                'tingkat_risiko.string' => 'Field tingkat risiko harus berupa string.',
                 'image.image' => 'File yang diunggah harus berupa gambar.',
                 'image.mimes' => 'Format gambar tidak valid. Harus berupa jpeg, png, jpg.',
                 'image.max' => 'Ukuran gambar tidak boleh lebih dari 5MB.',
+                'jenis_zona.required' => 'Field jenis zona harus dipilih.',
+                'tingkat_risiko.required' => 'Field tingkat risiko harus dipilih.',
             ]
         );
 
@@ -65,13 +63,15 @@ class PolygonsController extends Controller
             $image = $request->file('image');
             $name_image = time() . "_polygon." . strtolower($image->getClientOriginalExtension());
             $image->move('storage/images', $name_image);
-            } else {
+        } else {
             $name_image = null;
         }
 
         $data = [
             'name' => $request->name,
             'description' => $request->description,
+            'jenis_zona' => $request->jenis_zona,
+            'tingkat_risiko' => $request->tingkat_risiko,
             'geom' => $request->geometry_polygon,
             'image' => $name_image,
         ];
@@ -85,29 +85,21 @@ class PolygonsController extends Controller
         return redirect()->route('peta')->with('success', 'Data polygon berhasil disimpan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         $data = [
             'title' => 'Edit Polygon',
             'id' => $id,
         ];
+
         return view('map-edit-polygon', $data);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id)
     {
         // Validasi input
@@ -116,6 +108,8 @@ class PolygonsController extends Controller
                 'geometry' => 'required',
                 'name' => 'required|string|max:255',
                 'description' => 'required|string',
+                'jenis_zona' => 'required|string|max:255',
+                'tingkat_risiko' => 'required|string|max:255',
                 'image' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
             ],
             [
@@ -125,9 +119,13 @@ class PolygonsController extends Controller
                 'name.max' => 'Field name tidak boleh lebih dari 255 karakter.',
                 'description.string' => 'Field description harus berupa string.',
                 'description.required' => 'Field description harus diisi.',
+                'jenis_zona.string' => 'Field jenis zona harus berupa string.',
+                'tingkat_risiko.string' => 'Field tingkat risiko harus berupa string.',
                 'image.image' => 'File yang diunggah harus berupa gambar.',
                 'image.mimes' => 'Format gambar tidak valid. Harus berupa jpeg, png, jpg.',
                 'image.max' => 'Ukuran gambar tidak boleh lebih dari 5MB.',
+                'jenis_zona.required' => 'Field jenis zona harus dipilih.',
+                'tingkat_risiko.required' => 'Field tingkat risiko harus dipilih.',
             ]
         );
 
@@ -136,7 +134,8 @@ class PolygonsController extends Controller
             mkdir('./storage/images', 0777);
         }
 
-        $image_old = $this->polygons->find($id)->image;
+        $polygon = $this->polygons->find($id);
+        $image_old = $polygon->image;
 
         // get the uploaded image and move it to the storage/images directory
         if ($request->hasFile('image')) {
@@ -144,27 +143,27 @@ class PolygonsController extends Controller
             $name_image = time() . "_polygon." . strtolower($image->getClientOriginalExtension());
             $image->move('storage/images', $name_image);
 
-            //hapus file gambar lama jika ada
+            // hapus file gambar lama jika ada
             if ($image_old != null) {
-                // Cek apakah file gambar ada sebelum menghapus
                 if (file_exists('./storage/images/' . $image_old)) {
-                    // Hapus file gambar
                     unlink('./storage/images/' . $image_old);
                 }
             }
-            } else {
+        } else {
             $name_image = $image_old;
         }
 
         $data = [
             'name' => $request->name,
             'description' => $request->description,
+            'jenis_zona' => $request->jenis_zona,
+            'tingkat_risiko' => $request->tingkat_risiko,
             'geom' => $request->geometry,
             'image' => $name_image,
         ];
 
         // Simpan update data ke database
-        if (!$this->polygons->find($id)->update($data)) {
+        if (!$polygon->update($data)) {
             return redirect()->route('peta')->with('error', 'Gagal memperbarui data polygon.');
         }
 
@@ -172,19 +171,16 @@ class PolygonsController extends Controller
         return redirect()->route('peta')->with('success', 'Data polygon berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
-        //mencari nama file gambar berdasarkan id polygon
-        $image = $this->polygons->find($id)->image;
+        $polygon = $this->polygons->find($id);
 
-        //hapus file gambar dari storage/images
+        // mencari nama file gambar berdasarkan id polygon
+        $image = $polygon->image;
+
+        // hapus file gambar dari storage/images
         if ($image != null) {
-            // Cek apakah file gambar ada sebelum menghapus
             if (file_exists('./storage/images/' . $image)) {
-                // Hapus file gambar
                 unlink('./storage/images/' . $image);
             }
         }

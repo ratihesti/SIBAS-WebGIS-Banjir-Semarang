@@ -12,14 +12,14 @@ class polylinesModel extends Model
 
     public function geojson_polylines()
     {
-        $polylines = $this->select(DB::raw('id, ST_AsGeoJSON(geom) as geojson, name, description, image, created_at, updated_at'))->get();
+        $polylines = $this->select(DB::raw('id, ST_AsGeoJSON(geom) as geojson, name, description, status_jalur, estimasi_waktu, image, created_at, updated_at'))->get();
 
         $geojson = [
             'type' => 'FeatureCollection',
             'features' => []
         ];
 
-        //perulangan setiap polyline dan buat fitur geojson
+        // perulangan setiap polyline dan buat fitur geojson
         foreach ($polylines as $p) {
             $feature = [
                 'type' => 'Feature',
@@ -28,6 +28,8 @@ class polylinesModel extends Model
                     'id' => $p->id,
                     'name' => $p->name,
                     'description' => $p->description,
+                    'status_jalur' => $p->status_jalur,
+                    'estimasi_waktu' => $p->estimasi_waktu,
                     'image' => $p->image,
                     'created_at' => $p->created_at,
                     'updated_at' => $p->updated_at
@@ -42,16 +44,16 @@ class polylinesModel extends Model
 
     public function geojson_polyline($id)
     {
-        $polylines = $this->select(DB::raw('id, ST_AsGeoJSON(geom) as geojson, name, description, image, created_at, updated_at'))
-        ->where('id', $id)
-        ->get();
+        $polylines = $this->select(DB::raw('id, ST_AsGeoJSON(geom) as geojson, name, description, status_jalur, estimasi_waktu, image, created_at, updated_at'))
+            ->where('id', $id)
+            ->get();
 
         $geojson = [
             'type' => 'FeatureCollection',
             'features' => []
         ];
 
-        //perulangan setiap polyline dan buat fitur geojson
+        // perulangan setiap polyline dan buat fitur geojson
         foreach ($polylines as $p) {
             $feature = [
                 'type' => 'Feature',
@@ -60,6 +62,8 @@ class polylinesModel extends Model
                     'id' => $p->id,
                     'name' => $p->name,
                     'description' => $p->description,
+                    'status_jalur' => $p->status_jalur,
+                    'estimasi_waktu' => $p->estimasi_waktu,
                     'image' => $p->image,
                     'created_at' => $p->created_at,
                     'updated_at' => $p->updated_at

@@ -9,33 +9,21 @@ class PointsController extends Controller
 {
     protected $points; // deklarasi property
 
-    /**
-     * Display a listing of the resource.
-     */
     public function __construct()
     {
         $this->points = new pointsModel();
     }
 
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
         //
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         // Validasi input
@@ -44,6 +32,9 @@ class PointsController extends Controller
                 'geometry_point' => 'required',
                 'name' => 'required|string|max:255',
                 'description' => 'required|string',
+                'kategori_lokasi' => 'required|string|max:255',
+                'tingkat_risiko' => 'required|string|max:255',
+                'alamat' => 'required|string|max:255',
                 'image' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
             ],
             [
@@ -53,9 +44,15 @@ class PointsController extends Controller
                 'name.max' => 'Field name tidak boleh lebih dari 255 karakter.',
                 'description.string' => 'Field description harus berupa string.',
                 'description.required' => 'Field description harus diisi.',
+                'kategori_lokasi.string' => 'Field kategori lokasi harus berupa string.',
+                'tingkat_risiko.string' => 'Field tingkat risiko harus berupa string.',
+                'alamat.string' => 'Field alamat harus berupa string.',
                 'image.image' => 'File yang diunggah harus berupa gambar.',
                 'image.mimes' => 'Format gambar tidak valid. Harus berupa jpeg, png, jpg.',
                 'image.max' => 'Ukuran gambar tidak boleh lebih dari 5MB.',
+                'kategori_lokasi.required' => 'Field kategori lokasi harus dipilih.',
+                'tingkat_risiko.required' => 'Field tingkat risiko harus dipilih.',
+                'alamat.required' => 'Field alamat harus diisi.',
             ]
         );
 
@@ -69,13 +66,16 @@ class PointsController extends Controller
             $image = $request->file('image');
             $name_image = time() . "_point." . strtolower($image->getClientOriginalExtension());
             $image->move('storage/images', $name_image);
-            } else {
+        } else {
             $name_image = null;
         }
 
         $data = [
             'name' => $request->name,
             'description' => $request->description,
+            'kategori_lokasi' => $request->kategori_lokasi,
+            'tingkat_risiko' => $request->tingkat_risiko,
+            'alamat' => $request->alamat,
             'geom' => $request->geometry_point,
             'image' => $name_image,
         ];
@@ -89,29 +89,21 @@ class PointsController extends Controller
         return redirect()->route('peta')->with('success', 'Data point berhasil disimpan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
         $data = [
             'title' => 'Edit Point',
             'id' => $id,
         ];
+
         return view('map-edit-point', $data);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id)
     {
         // Validasi input
@@ -120,6 +112,9 @@ class PointsController extends Controller
                 'geometry' => 'required',
                 'name' => 'required|string|max:255',
                 'description' => 'required|string',
+                'kategori_lokasi' => 'required|string|max:255',
+                'tingkat_risiko' => 'required|string|max:255',
+                'alamat' => 'required|string|max:255',
                 'image' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
             ],
             [
@@ -129,9 +124,15 @@ class PointsController extends Controller
                 'name.max' => 'Field name tidak boleh lebih dari 255 karakter.',
                 'description.string' => 'Field description harus berupa string.',
                 'description.required' => 'Field description harus diisi.',
+                'kategori_lokasi.string' => 'Field kategori lokasi harus berupa string.',
+                'tingkat_risiko.string' => 'Field tingkat risiko harus berupa string.',
+                'alamat.string' => 'Field alamat harus berupa string.',
                 'image.image' => 'File yang diunggah harus berupa gambar.',
                 'image.mimes' => 'Format gambar tidak valid. Harus berupa jpeg, png, jpg.',
                 'image.max' => 'Ukuran gambar tidak boleh lebih dari 5MB.',
+                'kategori_lokasi.required' => 'Field kategori lokasi harus dipilih.',
+                'tingkat_risiko.required' => 'Field tingkat risiko harus dipilih.',
+                'alamat.required' => 'Field alamat harus diisi.',
             ]
         );
 
@@ -140,7 +141,8 @@ class PointsController extends Controller
             mkdir('./storage/images', 0777);
         }
 
-        $image_old = $this->points->find($id)->image;
+        $point = $this->points->find($id);
+        $image_old = $point->image;
 
         // get the uploaded image and move it to the storage/images directory
         if ($request->hasFile('image')) {
@@ -148,27 +150,28 @@ class PointsController extends Controller
             $name_image = time() . "_point." . strtolower($image->getClientOriginalExtension());
             $image->move('storage/images', $name_image);
 
-            //hapus file gambar lama jika ada
+            // hapus file gambar lama jika ada
             if ($image_old != null) {
-                // Cek apakah file gambar ada sebelum menghapus
                 if (file_exists('./storage/images/' . $image_old)) {
-                    // Hapus file gambar
                     unlink('./storage/images/' . $image_old);
                 }
             }
-            } else {
+        } else {
             $name_image = $image_old;
         }
 
         $data = [
             'name' => $request->name,
             'description' => $request->description,
+            'kategori_lokasi' => $request->kategori_lokasi,
+            'tingkat_risiko' => $request->tingkat_risiko,
+            'alamat' => $request->alamat,
             'geom' => $request->geometry,
             'image' => $name_image,
         ];
 
         // Simpan update data ke database
-        if (!$this->points->find($id)->update($data)) {
+        if (!$point->update($data)) {
             return redirect()->route('peta')->with('error', 'Gagal memperbarui data point.');
         }
 
@@ -176,19 +179,16 @@ class PointsController extends Controller
         return redirect()->route('peta')->with('success', 'Data point berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
-        //mencari nama file gambar berdasarkan id point
-        $image = $this->points->find($id)->image;
+        $point = $this->points->find($id);
 
-        //hapus file gambar dari storage/images
+        // mencari nama file gambar berdasarkan id point
+        $image = $point->image;
+
+        // hapus file gambar dari storage/images
         if ($image != null) {
-            // Cek apakah file gambar ada sebelum menghapus
             if (file_exists('./storage/images/' . $image)) {
-                // Hapus file gambar
                 unlink('./storage/images/' . $image);
             }
         }

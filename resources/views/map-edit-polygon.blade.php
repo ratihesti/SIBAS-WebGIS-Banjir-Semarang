@@ -28,42 +28,70 @@
 @section('content')
     <div id="map"></div>
 
-    <!-- Modal Form Edit  -->
+    <!-- Modal Form Edit Polygon -->
     <div class="modal" tabindex="-1" id="modalEdit">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Edit Polygon</h5>
+                    <h5 class="modal-title">Edit Zona Rawan Banjir</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
+
                 <form action="{{ route('polygon.update', $id) }}" method="post" enctype="multipart/form-data">
                     @csrf
                     @method('PATCH')
+
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label for="name" class="form-label">Name</label>
+                            <label for="name" class="form-label">Nama Zona</label>
                             <input type="text" class="form-control" id="name" name="name"
-                                placeholder="Fill Name">
+                                placeholder="Contoh: Zona Rawan Banjir Semarang Utara">
                         </div>
+
                         <div class="mb-3">
-                            <label for="description" class="form-label">Description</label>
-                            <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                            <label for="description" class="form-label">Deskripsi</label>
+                            <textarea class="form-control" id="description" name="description" rows="3"
+                                placeholder="Masukkan keterangan zona rawan"></textarea>
                         </div>
+
+                        <div class="mb-3">
+                            <label for="jenis_zona" class="form-label">Jenis Zona</label>
+                            <select class="form-control" id="jenis_zona" name="jenis_zona">
+                                <option value="">-- Pilih Jenis Zona --</option>
+                                <option value="Zona Banjir">Zona Banjir</option>
+                                <option value="Zona Rob">Zona Rob</option>
+                                <option value="Wilayah Terdampak">Wilayah Terdampak</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="tingkat_risiko" class="form-label">Tingkat Risiko</label>
+                            <select class="form-control" id="tingkat_risiko" name="tingkat_risiko">
+                                <option value="">-- Pilih Tingkat Risiko --</option>
+                                <option value="Rendah">Rendah</option>
+                                <option value="Sedang">Sedang</option>
+                                <option value="Tinggi">Tinggi</option>
+                            </select>
+                        </div>
+
                         <div class="mb-3">
                             <label for="geometry" class="form-label">Geometry</label>
-                            <textarea class="form-control" id="geometry" name="geometry" rows="3"></textarea>
+                            <textarea class="form-control" id="geometry" name="geometry" rows="3" readonly></textarea>
                         </div>
+
                         <div class="mb-3">
                             <label for="image" class="form-label">Image</label>
                             <input class="form-control" type="file" id="image" name="image"
                                 onchange="document.getElementById('preview-image').src = window.URL.createObjectURL(this.files[0])">
+                        </div>
 
-
+                        <div class="mb-3">
                             <img src="" alt="" id="preview-image" class="img-thumbnail" width="400">
                         </div>
                     </div>
+
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <a href="{{ route('peta') }}" class="btn btn-secondary">Back</a>
                         <button type="submit" class="btn btn-primary">Save</button>
                     </div>
                 </form>
@@ -71,7 +99,6 @@
         </div>
     </div>
 @endsection
-
 
 @section('scripts')
     <!-- Leaflet JS -->
@@ -87,15 +114,43 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
     <script>
-        /* Set map view to Yogyakarta, Indonesia */
-        var map = L.map('map').setView([-7.7956, 110.3695], 13);
+        var map = L.map('map').setView([-6.9667, 110.4167], 12);
 
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '&copy; OpenStreetMap'
         }).addTo(map);
 
-        /* Digitize Function */
+        function riskColor(risk) {
+            if (risk === 'Tinggi') {
+                return '#d73027';
+            } else if (risk === 'Sedang') {
+                return '#fdae61';
+            } else if (risk === 'Rendah') {
+                return '#1a9850';
+            } else {
+                return '#3388ff';
+            }
+        }
+
+        function setImagePreview(image) {
+            if (image === null || image === '' || image === 'null' || image === undefined) {
+                $('#preview-image').attr('src', '');
+            } else {
+                $('#preview-image').attr('src', "{{ asset('storage/images/') }}/" + image);
+            }
+        }
+
+        function openEditModal(properties, objectGeometry) {
+            $('#name').val(properties.name);
+            $('#description').val(properties.description);
+            $('#jenis_zona').val(properties.jenis_zona);
+            $('#tingkat_risiko').val(properties.tingkat_risiko);
+            $('#geometry').val(objectGeometry);
+            setImagePreview(properties.image);
+            $('#modalEdit').modal('show');
+        }
+
         var drawnItems = new L.FeatureGroup();
         map.addLayer(drawnItems);
 
@@ -115,60 +170,49 @@
 
             layers.eachLayer(function(layer) {
                 var drawnJSONObject = layer.toGeoJSON();
-                console.log(drawnJSONObject);
-
                 var objectGeometry = Terraformer.geojsonToWKT(drawnJSONObject.geometry);
-                console.log(objectGeometry);
 
-                // layer properties
-                var properties = drawnJSONObject.properties;
-                console.log(properties);
+                var properties = layer.feature.properties;
 
-                drawnItems.addLayer(layer);
-
-                //Mengisi form edit dengan data yang sudah diubah
-                $('#name').val(properties.name);
-                $('#description').val(properties.description);
                 $('#geometry').val(objectGeometry);
-                $('#preview-image').attr('src', "{{ asset('storage/images/') }}/" + properties.image);
-                //Menampilkan modal form edit
-                $('#modalEdit').modal('show');
+                openEditModal(properties, objectGeometry);
             });
         });
 
-        // GeoJSON Polygon
         var polygons = L.geoJSON(null, {
-            // Style
+            style: function(feature) {
+                return {
+                    color: riskColor(feature.properties.tingkat_risiko),
+                    fillColor: riskColor(feature.properties.tingkat_risiko),
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.35
+                };
+            },
 
-            // onEachFeature
             onEachFeature: function(feature, layer) {
-
-                //Memasukan layer ke dalam drawnItems agar bisa diedit
                 drawnItems.addLayer(layer);
-
-                var properties = feature.properties;
-                var objectGeometry = Terraformer.geojsonToWKT(feature.geometry);
 
                 layer.on({
                     click: function(e) {
-                        //Mengisi form edit dengan data yang sudah diubah
-                        $('#name').val(properties.name);
-                        $('#description').val(properties.description);
-                        $('#geometry').val(objectGeometry);
-                        $('#preview-image').attr('src', "{{ asset('storage/images/') }}/" + properties.image);
-                        //Menampilkan modal form edit
-                        $('#modalEdit').modal('show');
+                        var currentGeoJSON = layer.toGeoJSON();
+                        var currentGeometry = Terraformer.geojsonToWKT(currentGeoJSON.geometry);
+
+                        openEditModal(feature.properties, currentGeometry);
                     },
                 });
             },
-
         });
 
-        $.getJSON("{{ route('geojson_polygon', $id ) }}",
-            function(data) {
-                polygons.addData(data);
-                map.addLayer(polygons);
-            });
+        $.getJSON("{{ route('geojson_polygon', $id) }}", function(data) {
+            polygons.addData(data);
+            map.addLayer(polygons);
 
+            if (polygons.getBounds().isValid()) {
+                map.fitBounds(polygons.getBounds(), {
+                    maxZoom: 16
+                });
+            }
+        });
     </script>
 @endsection

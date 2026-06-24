@@ -42,4 +42,10 @@ Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
+Route::get('/tentang', function () {
+    return view('about', [
+        'title' => 'Tentang SIBAS'
+    ]);
+})->name('tentang');
+
 require __DIR__.'/settings.php';
